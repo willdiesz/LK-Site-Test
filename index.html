@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legion King's Server</title>
+    <style>
+        :root {
+            --primary-blue: #0066cc;
+            --light-blue: #e6f0fa;
+            --dark-bg: #121212;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --transition-speed: 0.4s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-blue);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Анимация появления при обновлении */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Шапка и Поиск */
+        header {
+            background: #ffffff;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid var(--light-blue);
+            border-radius: 20px;
+            outline: none;
+            transition: var(--transition-speed);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-blue);
+        }
+
+        .search-results {
+            position: absolute;
+            top: 115%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            max-height: 250px;
+            overflow-y: auto;
+            display: none;
+            z-index: 110;
+        }
+
+        .search-result-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--light-blue);
+            font-size: 14px;
+        }
+
+        .search-result-item:hover {
+            background-color: var(--light-blue);
+        }
+
+        .search-result-tab {
+            font-weight: bold;
+            color: var(--primary-blue);
+            display: block;
+            font-size: 12px;
+        }
+
+        /* Верхняя навигация */
+        nav.top-nav {
+            background: #ffffff;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            overflow-x: auto;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            padding: 15px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #555;
+            transition: var(--transition-speed);
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            color: var(--primary-blue);
+            border-bottom-color: var(--primary-blue);
+            background: var(--light-blue);
+        }
+
+        /* Контентная зона */
+        main {
+            flex: 1;
+            padding: 40px 20px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .tab-content {
+            display: none;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            animation: fadeInUp var(--transition-speed) ease-out forwards;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Специфический стиль для Главной (с фоном) */
+        #tab-main {
+            /* ЗАМЕНИ 'bg.jpg' НА ИМЯ СВОЕГО СНИМКА ЭКРАНА */
+            background-image: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.75)), url('Снимок экрана 2026-06-14 211207.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-light);
+        }
+
+        #tab-main h1 {
+            color: #fff;
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 10px;
+        }
+
+        /* Элементы контента */
+        h1, h2, h3 {
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        a {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .ip-block {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid var(--primary-blue);
+            backdrop-filter: blur(5px);
+        }
+
+        #tab-main .ip-block {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .ip-block h3 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        /* Карточки для крафтов/экспериментов */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #f9fbfd;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 20px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Команды */
+        .command-section {
+            margin-bottom: 25px;
+        }
+        .command-item {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        /* Подсветка при поиске */
+        mark {
+            background: yellow;
+            color: black;
+            padding: 2px;
+            border-radius: 4px;
+        }
+
+        /* Нижняя навигация (Поочередное переключение) */
+        .bottom-nav {
+            background: #ffffff;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            margin-top: auto;
+        }
+
+        .nav-arrow {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-arrow:hover {
+            background: #004499;
+        }
+
+        .nav-arrow:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">👑 Legion King's</div>
+        <div class="search-container">
+            <input type="text" class="search-input" id="search-input" placeholder="Поиск по сайту...">
+            <div class="search-results" id="search-results"></div>
+        </div>
+    </header>
+
+    <nav class="top-nav" id="top-nav">
+        </nav>
+
+    <main>
+        <div class="tab-content" id="tab-main">
+            <h1>Сервер Legion King's</h1>
+            <p>Legion King’s - уникальный сервер без грифа, анархии, читеров и доната, где можно играть с любого устройства и свободно развивать свои идеи в честном бескрайнем мире. [cite: 1]</p>
+            
+            <div class="ip-block">
+                <h3>Подключение через Java [cite: 2]</h3>
+                <p><strong>ip:</strong> legion-kings.ru | <strong>Цифровой ip:</strong> 195.18.27.113 | <strong>Запасной ip:</strong> eu.legion-kings.ru [cite: 2]</p>
+                <p><strong>Версия:</strong> 1.21.9 - 26.1.2 [cite: 2]</p>
+            </div>
+
+            <div class="ip-block">
+                <h3>Подключение через Bedrock [cite: 2]</h3>
+                <p><strong>ip:</strong> bedroсk.legion-kings.ru | <strong>Цифровой ip:</strong> 195.18.27.113 | <strong>Запасной ip:</strong> eu.legion-kings.ru [cite: 2]</p>
+                <p><strong>Версия:</strong> 1.21.130 - 26.21 | <strong>Порт:</strong> 19132 [cite: 2]</p>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tab-rules">
+            <h2>Правила сервера</h2>
+            <p>Для обеспечения приятной атмосферы мы предлагаем некоторые правила, которые помогут создать справедливое и безопасное окружение. [cite: 2]</p>
+            <h3 style="color: red;">На сервере запрещено: [cite: 3]</h3>
+            <ol>
+                <li>Гриферство [cite: 3]</li><li>Оскорбление в любом виде [cite: 3]</li>
+                <li>Любая реклама любых сторонних ресурсов [cite: 3]</li>
+                <li>Любые вредоносные ссылки [cite: 3]</li><li>Читы [cite: 3]</li>
+                <li>Неадекватное поведение [cite: 3]</li>
+                <li>Писать/Говорить запретки твича [cite: 3]</li><li>Твинки [cite: 3]</li>
+                <li>Багоюз [cite: 3]</li><li>Дюп [cite: 3]</li><li>Спам/Флуд [cite: 3]</li>
+                <li>Помеха работе сервера [cite: 3]</li>
+                <li>Передача аккаунта другим лицам [cite: 3]</li>
+                <li>Стримить на сервере без согласования [cite: 3]</li>
+                <li>Политика в любом виде [cite: 3]</li>
+            </ol>
+            <p>• Если вас уже забанили на сервере, вы можете подать заявку на разбан по ссылке: <a href="https://forms.gle/c3vXRtE1XLxhirJu9" target="_blank">Подать заявку</a> [cite: 3]</p>
+        </div>
+
+        <div class="tab-content" id="tab-commands">
+            <h2>Основные команды сервера</h2>
+            <p>Для обычных пользователей на сервере есть некоторые основные команды, которые вы можете использовать: [cite: 3]</p>
+            
+            <div class="command-section">
+                <h3>🌍 Общие команды</h3>
+                <div class="command-item">/spawn — Телепортация на спавн сервера [cite: 3]</div>
+                <div class="command-item">/sethome [Название] — Создать точку дома [cite: 3]</div>
+                <div class="command-item">/delhome [Название] — Удалить точку дома [cite: 3, 4]</div>
+                <div class="command-item">/home [Название] — Телепортация домой [cite: 4]</div>
+                <div class="command-item">/homes — Меню точек дома [cite: 4]</div>
+                <div class="command-item">/rtp — Рандомный телепорт [cite: 4]</div>
+                <div class="command-item">/rules — Просмотр правил [cite: 4]</div>
+                <div class="command-item">/tpa [Ник] — Запрос на телепорт к игроку [cite: 4]</div>
+                <div class="command-item">/playtime — Время в игре [cite: 4]</div>
+            </div>
+
+            <div class="command-section">
+                <h3>💰 Экономика и мини-игры</h3>
+                <div class="command-item">/balance — Баланс [cite: 4]</div>
+                <div class="command-item">/balancetop — Топ богачей [cite: 4]</div>
+                <div class="command-item">/pay [Ник] [Сумма] — Перевод денег [cite: 4]</div>
+                <div class="command-item">/trade [Ник] — Предложить безопасную сделку [cite: 5]</div>
+                <div class="command-item">/rps [Ник] [Ставка] — Камень-ножницы-бумага [cite: 4]</div>
+                <div class="command-item">/ttt invite [Ник] — Крестики-нолики [cite: 4, 5]</div>
+            </div>
+
+            <div class="command-section">
+                <h3>🛒 Аукцион [cite: 5]</h3>
+                <div class="command-item">/ah — Открыть меню аукциона [cite: 5]</div>
+                <div class="command-item">/ah sell [Сумма] — Выставить предмет на аукцион [cite: 5]</div>
+            </div>
+
+            <div class="command-section">
+                <h3>⚙️ Действия на сервере [cite: 5]</h3>
+                <div class="command-item">/sit — Сесть [cite: 5]</div>
+                <div class="command-item">/lay — Лечь [cite: 5]</div>
+                <div class="command-item">/spin — Крутиться [cite: 5]</div>
+            </div>
+
+            <div class="command-section">
+                <h3>🔒 Приват региона [cite: 5]</h3>
+                <div class="command-item">/rg claim [Название] — Создать приват [cite: 5]</div>
+                <div class="command-item">/rg addowner/addmember — Добавить владельца/участника [cite: 5]</div>
+                <div class="command-item">/rg list — Ваши приват-зоны [cite: 5]</div>
+                <p>Полный видео-гайд на приват: <a href="https://www.youtube.com/watch?v=g_6yiFW-luI" target="_blank">Смотреть на YouTube</a> [cite: 6]</p>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tab-mods">
+            <h2>Необязательные моды для удобной игры</h2>
+            
+            <div class="card" style="margin-bottom: 20px;">
+                <h3>🎤 1) SimpleVoiceChat (Голосовой чат) [cite: 6]</h3>
+                <p><strong>Как пользоваться:</strong> Alt — говорить (зажать), V — меню настроек. [cite: 7]</p>
+                <p>Скачать для Fabric: <a href="#">1.21.10</a> | <a href="#">1.21.11</a> [cite: 6]</p>
+                <p>Скачать для Forge: <a href="#">1.21.10</a> | <a href="#">1.21.11</a> [cite: 6]</p>
+            </div>
+
+            <div class="card" style="margin-bottom: 20px;">
+                <h3>🕺 2) Emotecraft (Мод на эмоции) [cite: 8]</h3>
+                <p><strong>Как пользоваться:</strong> Кнопка B — открыть меню эмоций. [cite: 8]</p>
+                <p><a href="#">Скачать сборку 1500+ эмоций</a> [cite: 8]</p>
+            </div>
+
+            <div class="card" style="border: 2px dashed var(--primary-blue);">
+                <h3>📦 3) Скачать все моды одним архивом [cite: 12]</h3>
+                <p>Скачать архив архив для Fabric: <a href="#">1.21.10</a> | <a href="#">1.21.11</a> [cite: 12]</p>
+                <p>Скачать архив архив для Forge: <a href="#">1.21.10</a> | <a href="#">1.21.11</a> [cite: 12]</p>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tab-leopack">
+            <h2>Сборка от Лео Кинга</h2>
+            <p>Здесь вы найдёте сборки модов, ресурспаков и шейдеров от Лео Кинга. Они не обязательны. [cite: 12]</p>
+            
+            <div class="grid-container">
+                <div class="card">
+                    <h3>🛠️ Моды от Лео</h3>
+                    <p>Версии 1.21.10 - 1.21.11 Fabric [cite: 13]</p>
+                    <a href="#">Скачать сборку модов</a> [cite: 13]
+                </div>
+                <div class="card">
+                    <h3>🎨 Ресурспаки</h3>
+                    <p>Красивые текстуры от Лео Кинга. [cite: 13]</p>
+                    <a href="#">Скачать ресурспаки</a> [cite: 13]
+                </div>
+                <div class="card">
+                    <h3>✨ Шейдеры</h3>
+                    <p>Настройка графики и освещения. [cite: 13]</p>
+                    <a href="#">Скачать шейдеры</a> [cite: 13]
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tab-experiments">
+            <h2>Эксперименты 7 сезона</h2>
+            <div class="grid-container">
+                <div class="card">
+                    <h3>🔮 Артефакты</h3>
+                    <p>Предметы во вторую руку со спецэффектами. [cite: 15]</p>
+                </div>
+                <div class="card">
+                    <h3>🎮 Твич в чате</h3>
+                    <p>Привязка Twitch через команду !link [cite: 16, 17]</p>
+                </div>
+                <div class="card">
+                    <h3>🗣️ Голосовые в чат</h3>
+                    <p>Возможность слать аудиосообщения благодаря моду Voice Messages. [cite: 17]</p>
+                </div>
+                <div class="card">
+                    <h3>🧪 Зелье спешки II</h3>
+                    <p>Экспериментальное зелье на 1 минуту. Эффект маяка в кармане! [cite: 28, 29]</p>
+                </div>
+                <div class="card">
+                    <h3>💀 600+ голов мобов</h3>
+                    <p>Огромное разнообразие голов при убийстве существ. [cite: 30]</p>
+                </div>
+                <div class="card">
+                    <h3>🏇 Катание на игроках</h3>
+                    <p>Нажмите ПКМ пустой рукой по игроку, чтобы сесть на плечи. [cite: 32]</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tab-crafts">
+            <h2>Кастомные крафты</h2>
+            <p>Уникальные рецепты, которых нет в стандартном Майнкрафте: [cite: 33]</p>
+            <div class="grid-container">
+                <div class="card">
+                    <h3>🧪 Зелье спешки [cite: 28]</h3>
+                    <ul>
+                        <li>1 бутылочка воды [cite: 34]</li>
+                        <li>1 незерский нарост [cite: 34]</li>
+                        <li>1 сахар [cite: 34]</li>
+                        <li>1 золотой слиток [cite: 34]</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🏮 Фонарь света [cite: 34]</h3>
+                    <ul>
+                        <li>6 железных слитков [cite: 34]</li>
+                        <li>2 железных прутьев [cite: 34]</li>
+                        <li>1 светокамень [cite: 34]</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🔲 Невидимая рамка [cite: 34]</h3>
+                    <ul>
+                        <li>8 рамок [cite: 34]</li>
+                        <li>1 туманное зелье невидимости [cite: 34]</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🏷️ Бирка [cite: 26]</h3>
+                    <ul>
+                        <li>1 кусочек меди/железа/золота [cite: 27]</li>
+                        <li>1 бумага [cite: 27]</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tab-map">
+            <h2>Динамическая карта</h2>
+            <p>Интерактивный инструмент, который позволяет в реальном времени наблюдать за игровым миром. [cite: 34]</p>
+            <p><i>В данный момент карта находится в тестовом режиме. [cite: 35]</i></p>
+            <div style="margin-top: 20px;">
+                <a href="https://map.legion-kings.ru/" target="_blank" class="nav-arrow" style="display:inline-block;">Открыть карту сервера 🌍</a> [cite: 35]
+            </div>
+        </div>
+
+        <div class="tab-content" id="tab-links">
+            <h2>Официальные ссылки проекта</h2>
+            <div class="grid-container">
+                <div class="card">👉 <a href="https://www.twitch.tv/leo__king" target="_blank">Твич Лео Кинга</a> [cite: 17]</div>
+                <div class="card">👉 <a href="https://discord.gg/XB7t2ZqNTM" target="_blank">Наш Дискорд</a></div>
+                <div class="card">👉 <a href="https://t.me/boloto_leo_king" target="_blank">Телеграм канал</a></div>
+                <div class="card">👉 <a href="https://boosty.to/leo__king" target="_blank">Наш Бусти</a></div>
+                <div class="card">👉 <a href="https://forms.gle/c3vXRtE1XLxhirJu9" target="_blank">Заявка на разбан</a> [cite: 3]</div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bottom-nav">
+        <button class="nav-arrow" id="prev-btn">← Назад</button>
+        <span id="page-indicator" style="font-weight: 600;">Вкладка 1 из 9</span>
+        <button class="nav-arrow" id="next-btn">Вперед →</button>
+    </footer>
+
+    <script>
+        // Данные вкладок
+        const tabsData = [
+            { id: "tab-main", title: "Сервер Legion King's" },
+            { id: "tab-rules", title: "Правила сервера" },
+            { id: "tab-commands", title: "Основные команды сервера" },
+            { id: "tab-mods", title: "Моды" },
+            { id: "tab-leopack", title: "Сборка от Лео Кинга" },
+            { id: "tab-experiments", title: "Эксперименты сезона" },
+            { id: "tab-crafts", title: "Кастомные крафты" },
+            { id: "tab-map", title: "Динамическая карта" },
+            { id: "tab-links", title: "Ссылки" }
+        ];
+
+        let currentTabIndex = 0;
+
+        // Генерация верхнего меню
+        const topNav = document.getElementById('top-nav');
+        tabsData.forEach((tab, index) => {
+            const btn = document.createElement('button');
+            btn.className = `nav-btn ${index === 0 ? 'active' : ''}`;
+            btn.innerText = tab.title;
+            btn.onclick = () => switchTab(index);
+            topNav.appendChild(btn);
+        });
+
+        // Функция переключения вкладок
+        function switchTab(index) {
+            // Убираем старую активность
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+
+            // Устанавливаем новую активность
+            currentTabIndex = index;
+            document.getElementById(tabsData[index].id).classList.add('active');
+            document.querySelectorAll('.nav-btn')[index].classList.add('active');
+
+            // Обновляем нижние стрелочки
+            document.getElementById('prev-btn').disabled = index === 0;
+            document.getElementById('next-btn').disabled = index === tabsData.length - 1;
+            document.getElementById('page-indicator').innerText = `Вкладка ${index + 1} из ${tabsData.length}`;
+            
+            // Скролл наверх контента при переключении
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        // Обработчики для нижних кнопок
+        document.getElementById('prev-btn').onclick = () => {
+            if (currentTabIndex > 0) switchTab(currentTabIndex - 1);
+        };
+        document.getElementById('next-btn').onclick = () => {
+            if (currentTabIndex < tabsData.length - 1) switchTab(currentTabIndex + 1);
+        };
+
+        // Инициализация первой вкладки
+        switchTab(0);
+
+        // --- Система Поиска по сайту ---
+        const searchInput = document.getElementById('search-input');
+        const searchResults = document.getElementById('search-results');
+
+        searchInput.oninput = function() {
+            const query = this.value.toLowerCase().trim();
+            searchResults.innerHTML = '';
+            
+            if (query.length < 2) {
+                searchResults.style.display = 'none';
+                return;
+            }
+
+            let matches = [];
+
+            tabsData.forEach((tab, tabIndex) => {
+                const tabElement = document.getElementById(tab.id);
+                // Извлекаем только текстовое содержимое элементов
+                const textContent = tabElement.innerText;
+                
+                // Простой поиск по вхождениям предложений
+                const sentences = textContent.split(/[.\n]/);
+                sentences.forEach(sentence => {
+                    if (sentence.toLowerCase().includes(query) && sentence.trim().length > 4) {
+                        matches.push({
+                            tabIndex: tabIndex,
+                            tabTitle: tab.title,
+                            text: sentence.trim()
+                        });
+                    }
+                });
+            });
+
+            if (matches.length > 0) {
+                searchResults.style.display = 'block';
+                // Ограничим вывод до 6 результатов
+                matches.slice(0, 6).forEach(match => {
+                    const div = document.createElement('div');
+                    div.className = 'search-result-item';
+                    div.innerHTML = `<span class="search-result-tab">${match.tabTitle}</span> ...${highlightText(match.text, query)}...`;
+                    div.onclick = () => {
+                        switchTab(match.tabIndex);
+                        searchResults.style.display = 'none';
+                        searchInput.value = '';
+                    };
+                    searchResults.appendChild(div);
+                });
+            } else {
+                searchResults.style.display = 'block';
+                searchResults.innerHTML = '<div class="search-result-item">Ничего не найдено</div>';
+            }
+        };
+
+        function highlightText(text, query) {
+            const index = text.toLowerCase().indexOf(query);
+            if (index >= 0) {
+                return text.substring(0, index) + '<mark>' + text.substring(index, index + query.length) + '</mark>' + text.substring(index + query.length);
+            }
+            return text;
+        }
+
+        // Закрытие результатов поиска при клике мимо
+        document.onclick = (e) => {
+            if (!e.target.classList.contains('search-input')) {
+                searchResults.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>
